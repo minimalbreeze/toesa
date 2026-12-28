@@ -433,3 +433,26 @@ body.movie-on { overflow: hidden; }
 .rs.stay b { color: var(--money); }
 .stamp-label.stay { background: var(--money); }
 .share-img { display: block; width: 100%; height: auto; margin: 10px 0; border: 2px solid var(--ink); -webkit-touch-callout: default; }
+
+/* 오늘 근무 등급 / 이 달 성적표 (근무 일지 위). 빨강은 쓰지 않는다 — D도 위험이 아니라 그냥 힘든 날이다 */
+.dgrade { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 10px; background: var(--paper-hi); color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 8px 12px; }
+.dgrade .dg-l { font-size: 12px; color: var(--muted); }
+.dgrade b { font-size: 34px; line-height: 1; width: 1.3em; text-align: center; border: 3px solid currentColor; transform: rotate(-6deg); padding: 2px 0; animation: pop .35s steps(3); }
+.dgrade p { margin: 0; font-size: 13px; font-weight: 700; text-wrap: balance; }
+.g-S b { color: #8a5f0a; background: #fff3d1; }
+.g-A b { color: var(--money); }
+.g-B b { color: var(--mind); }
+.g-C b, .g-D b { color: var(--muted); }
+.dg-first { margin: 0; text-align: center; }
+.monthcard { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 10px 12px; display: grid; gap: 8px; }
+.monthcard.g-S { background: #fff3d1; border-color: #8a5f0a; }
+.mc-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mc-h span { font-size: 12px; color: var(--muted); }
+.mc-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.mc-d { display: grid; justify-items: center; border: 2px dashed var(--muted); background: var(--paper-hi); padding: 3px 0; font-weight: 700; font-size: 16px; }
+.mc-d i { font-style: normal; font-size: 10px; font-weight: 400; color: var(--muted); }
+.mc-d[class*='g-'] { border-style: solid; }
+.mc-d.g-S { color: #8a5f0a; } .mc-d.g-A { color: var(--money); } .mc-d.g-B { color: var(--mind); } .mc-d.g-C, .mc-d.g-D { color: var(--muted); }
+.mc-g { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.mc-g b { font-size: 40px; line-height: 1; border: 3px solid currentColor; padding: 2px 8px; transform: rotate(-4deg); }
+.mc-g p { margin: 0; font-size: 13px; font-weight: 700; }

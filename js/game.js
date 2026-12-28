@@ -65,7 +65,7 @@
       diffLv: T.LIFE.difficulty.indexOf(sp.diff), stats: newStats(), moments: [],
       goal: Math.max(5e7, Math.round(C.freedomGoal * ratio / 1e7) * 1e7),
       ratio, inv: newInv(),
-      traits: {}, dayLog: [],
+      traits: {}, dayLog: [], monthGrades: [],
       dayNo: 0, story: null, storiesDone: [], storyRest: 0,
       side: Object.fromEntries(T.SIDEJOBS.map((j) => [j.id, { lvl: 0, prog: 0 }])),
       focus: 'blog',
@@ -98,6 +98,7 @@
     if (s.scale == null) { s.scale = 1; s.livingBase = C.living; s.goal = C.freedomGoal; }
     if (!s.traits) s.traits = {};
     if (!s.dayLog) s.dayLog = [];
+    if (!s.monthGrades) s.monthGrades = [];
     if (s.dayNo == null) { s.dayNo = (s.month - 1) * C.daysPerMonth + s.day; s.story = null; s.storiesDone = []; s.storyRest = 0; }
     if (!s.inv) { s.inv = newInv(); s.ratio = s.ratio || 1; }
     if (!s.stats) { s.stats = newStats(); s.diffLv = 1; }
@@ -665,8 +666,10 @@
       commute();
       marketClose();
       planStory();
-      S.view = { type: 'daylog', log: S.dayLog, month: S.month, day: S.day, teaser: teaser(), after: 'endday' };
+      const g = gradeDay();
+      S.view = { type: 'daylog', log: S.dayLog, month: S.month, day: S.day, teaser: teaser(), after: 'endday', grade: g, monthCard: S.day === C.daysPerMonth - 1 ? gradeMonth() : null };
       S.dayLog = [];
+      if (g) setTimeout(() => sfx(g.g === 'S' ? 'level' : g.g === 'D' ? 'bad' : 'good'), 250);
     } else if (after === 'endday') {
       endDay();
     } else if (after === 'weekend') {
@@ -997,7 +1000,7 @@
     if (TEST) $('#h-pass').textContent = '테스트 모드';
     else {
       const n = (M.streak && M.streak.n) || 0;
-      $('#h-pass').textContent = n > 1 ? `연속 출근 ${n}일` : workLeft() ? '오늘 출근 전' : '오늘 근무 끝';
+      $('#h-pass').textContent = n > 1 ? `연속 출근 ${n}일` : workLeft() ? (workLeft() < C.workPerDay ? `오늘 출근 ${workLeft()}번 남음` : '오늘 출근 전') : '오늘 근무 끝';
     }
     bar('#b-hp', S.hp);
     bar('#b-mind', S.mental);
@@ -1119,7 +1122,7 @@
       html = `
         <div class="who">오늘 근무 끝</div>
         <p class="text">오늘은 여기까지. 회사도 나도 내일 다시.</p>
-        <p class="muted">실제 하루에 게임 속 하루 하나만 출근할 수 있어. 내일 열면 출근 도장이 찍히고, 연속으로 출근할수록 보상이 커져. 그동안에도 부업 수입은 쌓여.</p>
+        <p class="muted">실제 하루에 게임 속 하루 ${C.workPerDay}번까지 출근할 수 있어. 내일 열면 출근 도장이 찍히고, 연속으로 출근할수록 보상이 커져.</p>
         <div class="gate-clock">${full ? '출근할 수 있어' : `다음 출근까지 <b id="gate-left">${hms(msToMidnight())}</b>`}</div>
         <button class="btn primary" data-act="work-day" ${full ? '' : 'disabled'}>${full ? '출근한다 ›' : '아직 퇴근 중'}</button>`;
     } else if (v.type === 'payday') {
@@ -1192,21 +1195,68 @@
   }
 
   // ───────── 하루 근무 일지 ─────────
-  function daylog(v) {
+  function daySum(list) {
     const sum = { hp: 0, mental: 0, eval: 0, cash: 0, twists: 0, side: 0 };
-    v.log.forEach((e) => {
+    list.forEach((e) => {
       if (e.twist) sum.twists++;
       e.deltas.forEach((d) => {
         if (d.k === 'sideIncome') sum.cash += d.v;
         else if (d.k in sum) sum[d.k] += d.v;
       });
     });
+    return sum;
+  }
+
+  // 오늘 근무 등급: 엔딩까지 두 달이라, 오늘 잘했는지가 그날 바로 보여야 한다 (기준은 config.js 의 dayGrade)
+  const DAY_GRADES = ['S', 'A', 'B', 'C', 'D'];
+  const letterOf = (pts) => { const i = C.dayGrade.cut.findIndex((c) => pts >= c); return DAY_GRADES[i < 0 ? 4 : i]; };
+  function gradeDay() {
+    if (S.dayNo === 0) return null; // 첫날은 저녁만 일했다
+    const sum = daySum(S.dayLog), w = C.dayGrade.w;
+    const moments = S.moments.filter((m) => m.d === S.dayNo).length;
+    const pts = Math.round(sum.eval * w.eval + sum.mental * w.mental + sum.hp * w.hp + sum.cash / 10000 * w.cash + moments * w.moment);
+    const g = letterOf(pts);
+    S.monthGrades = S.monthGrades.filter((x) => x.m === S.month);
+    S.monthGrades.push({ m: S.month, d: S.day, g, pts });
+    const lines = T.DAYGRADE[g];
+    return { g, pts, line: lines[S.dayNo % lines.length] };
+  }
+  // 금요일 일지: 이 달 하루 점수의 평균으로 이 달 성적을 매기고, 최고 기록과 견준다
+  function gradeMonth() {
+    const days = S.monthGrades.filter((x) => x.m === S.month);
+    if (!days.length) return null;
+    const g = letterOf(days.reduce((a, x) => a + x.pts, 0) / days.length);
+    const old = M.monthBest;
+    const newBest = !old || DAY_GRADES.indexOf(g) < DAY_GRADES.indexOf(old);
+    if (newBest) { M.monthBest = g; saveMeta(); }
+    return { month: S.month, g, days: days.map((x) => ({ d: x.d, g: x.g })), best: newBest ? g : old, newBest: newBest && !!old };
+  }
+  function gradeBlock(v) {
+    const g = v.grade;
+    const today = g
+      ? `<div class="dgrade g-${g.g}" data-pts="${g.pts}"><span class="dg-l">오늘 근무</span><b>${g.g}</b><p>${esc(g.line)}</p></div>`
+      : (v.day === 0 && v.month === 1 ? `<p class="muted dg-first">${esc(T.DAYGRADE_FIRST)}</p>` : '');
+    const mc = v.monthCard;
+    if (!mc) return today;
+    const MC = T.MONTHCARD;
+    const cells = T.DAYS.map((name, i) => { const x = mc.days.find((y) => y.d === i); return `<span class="mc-d${x ? ' g-' + x.g : ''}"><i>${name[0]}</i>${x ? x.g : '–'}</span>`; }).join('');
+    return `${today}
+      <div class="monthcard g-${mc.g}">
+        <div class="mc-h"><b>${esc(MC.title(mc.month))}</b><span>${esc(mc.newBest ? MC.newBest : MC.best(mc.best))}</span></div>
+        <div class="mc-days">${cells}</div>
+        <div class="mc-g"><b>${mc.g}</b><p>${esc(MC.line[mc.g])}</p></div>
+      </div>`;
+  }
+
+  function daylog(v) {
+    const sum = daySum(v.log);
     const line = T.DAYLINES.find((l) => l.when(sum)).text;
     const dayName = T.DAYS[Math.min(v.day, 4)];
     const tomorrow = v.day + 1 >= C.daysPerMonth ? '내일은 월급날이다.' : `내일은 ${T.DAYS[v.day + 1]}.`;
     const top = (list) => list.filter((d) => d.v).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2).map(chip).join('');
     const total = ['hp', 'mental', 'eval', 'cash'].filter((k) => sum[k]).map((k) => chip({ k, v: Math.round(sum[k]) })).join('') || '<span class="d zero">변화 없음</span>';
     return `
+      ${gradeBlock(v)}
       <div class="slip daylog">
         <div class="slip-h"><b>근무 일지</b><span>입사 ${v.month}개월차 · ${dayName}</span></div>
         <ol class="log">${v.log.map((e) => `
