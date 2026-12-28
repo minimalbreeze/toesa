@@ -1000,7 +1000,7 @@
     if (TEST) $('#h-pass').textContent = '테스트 모드';
     else {
       const n = (M.streak && M.streak.n) || 0;
-      $('#h-pass').textContent = n > 1 ? `연속 출근 ${n}일` : workLeft() ? '오늘 출근 전' : '오늘 근무 끝';
+      $('#h-pass').textContent = n > 1 ? `연속 출근 ${n}일` : workLeft() ? (workLeft() < C.workPerDay ? `오늘 출근 ${workLeft()}번 남음` : '오늘 출근 전') : '오늘 근무 끝';
     }
     bar('#b-hp', S.hp);
     bar('#b-mind', S.mental);
@@ -1122,7 +1122,7 @@
       html = `
         <div class="who">오늘 근무 끝</div>
         <p class="text">오늘은 여기까지. 회사도 나도 내일 다시.</p>
-        <p class="muted">실제 하루에 게임 속 하루 하나만 출근할 수 있어. 내일 열면 출근 도장이 찍히고, 연속으로 출근할수록 보상이 커져. 그동안에도 부업 수입은 쌓여.</p>
+        <p class="muted">실제 하루에 게임 속 하루 ${C.workPerDay}번까지 출근할 수 있어. 내일 열면 출근 도장이 찍히고, 연속으로 출근할수록 보상이 커져.</p>
         <div class="gate-clock">${full ? '출근할 수 있어' : `다음 출근까지 <b id="gate-left">${hms(msToMidnight())}</b>`}</div>
         <button class="btn primary" data-act="work-day" ${full ? '' : 'disabled'}>${full ? '출근한다 ›' : '아직 퇴근 중'}</button>`;
     } else if (v.type === 'payday') {
