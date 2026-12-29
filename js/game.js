@@ -1044,10 +1044,10 @@
       html = `
         <p>평범한 직장인. 퇴사하고 하고 싶은 게 하나 있다.</p>
         <p class="muted">그 꿈을 위해 회사를 버틸지, 벗어날지. 매일의 선택이 결말을 바꾼다. 다만 회사는 마음대로 되는 게 하나도 없다.</p>
-        <button class="btn primary" data-act="setup">내 회사로 입사하기</button>
-        <button class="btn" data-act="start">그냥 입사하기</button>
+        <button class="btn primary" data-act="start">그냥 입사하기</button>
+        <button class="btn" data-act="setup">내 회사로 입사하기</button>
         ${M.endings && Object.keys(M.endings).length ? `<button class="btn ghost" data-act="dex">엔딩 도감 ${T.DREAMS.filter((d) => M.endings['dream:' + d.id]).length + (M.endings.stay ? 1 : 0)}/${T.DREAMS.length + 1} · 업적 ${T.ACHIEVEMENTS.filter((a) => (M.ach || {})[a.id]).length}/${T.ACHIEVEMENTS.length}</button>` : `<button class="btn ghost" data-act="dex">도감·업적 보기</button>`}
-        <p class="muted">"내 회사로"를 고르면 회사·부서·연차·직급·월급과 <b>퇴사하고 하고 싶은 것</b>을 정하고 시작해. "그냥 입사하기"는 꿈이 "1년 쉬기"로 정해져.</p>`;
+        <p class="muted">"그냥 입사하기"는 바로 시작이고 꿈은 "1년 쉬기". 내 회사·월급·<b>퇴사하고 하고 싶은 것</b>은 "내 회사로 입사하기"에서 정하거나, 나중에 리포트의 "내 정보 고치기"에서 바꿀 수 있어.</p>`;
     } else if (v.type === 'setup') {
       html = `<div class="who">입사 서류</div>${profileForm()}
         <button class="btn primary" data-act="setup-go">이대로 입사하기</button>
