@@ -55,6 +55,14 @@ Get-Content -Raw "$HOME\Downloads\AuthKey_키ID.p8" | gh secret set ASC_KEY_P8 -
 ```
 비밀값은 GitHub에 암호화돼서 저장되고, 공개 리포여도 다른 사람은 볼 수 없다.
 
+## 5-A. 한 줄로 올리기 (2026-12-29부터 이걸 쓴다)
+```zsh
+cd ~/toesa && npm run release -- 1.0.2
+```
+git pull → 웹 파일 → cap sync → Archive → 업로드까지 한다(`scripts/ios-release.sh`). 빌드 번호는 날짜·시각으로 자동.
+서명은 Xcode에 로그인된 계정, 팀 ID는 Xcode에서 골라 둔 Team을 읽는다(없으면 `TOESA_TEAM=팀ID`).
+끝나면 App Store Connect에서 + 버전 → 빌드 고르기 → "새로운 기능" → 심사 제출만 손으로 한다.
+
 ## 5-B. 맥에서 Xcode로 직접 올리기 (비밀값 없이, 1.0은 이렇게 올렸다)
 ```zsh
 cd ~/toesa && git pull && npm ci && npm run build && npx cap sync ios

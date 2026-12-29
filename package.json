@@ -5,7 +5,8 @@
   "description": "퇴사할게요 : 오늘도 버텼다 — 직장인 퇴사 시뮬레이션",
   "scripts": {
     "build": "node scripts/build-www.mjs",
-    "ios": "npm run build && npx cap sync ios"
+    "ios": "npm run build && npx cap sync ios",
+    "release": "bash scripts/ios-release.sh"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3"

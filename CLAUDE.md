@@ -91,7 +91,7 @@
   기존 칸의 뜻을 바꾸는 변경이면 버전 숫자를 올리고, 예전 저장을 지우지 말고 옮긴다.
 
 ## 아이폰
-- 빌드·업로드는 **맥 미니의 Xcode**로 한다(2026-11 첫 출시 때 실제로 된 길). `npm run ios` → Xcode에서 Product → Archive → Distribute App → App Store Connect.
+- 빌드·업로드는 **맥 미니에서 `npm run release -- 1.0.2`** 한 줄로 한다(2026-12-29, `scripts/ios-release.sh`). 손으로 하던 길(`npm run ios` → Xcode Archive → Distribute App)은 막힐 때만 쓴다. 효성님에게 Xcode를 누르게 하지 않는다.
   자세한 순서는 `RELEASE-iOS.md`의 "5-B". GitHub Actions(`ios-testflight.yml`)도 있지만 비밀값을 넣은 적이 없어 안 돈다.
   ⚠️ 코드사인 키체인 창이 안 닫히면 `security set-key-partition-list -S apple-tool:,apple:,codesign: -s ~/Library/Keychains/login.keychain-db`. 비밀번호는 **영문 입력 상태**로 친다.
   ⚠️ `git reset` 뒤에는 Xcode의 Team이 None으로 돌아간다(DEVELOPMENT_TEAM이 커밋돼 있지 않다). 다시 고른다.
